@@ -16,7 +16,7 @@ A ROS 2 Jazzy pipeline for KITTI 3D perception, combining LiDAR geometry with ca
 - **Deep Learning Inference:** `ONNX Runtime` with the CUDA execution provider and explicit I/O binding for real-time 2D object detection on the left KITTI camera stream.
 - **Point Cloud & Image Processing:** `Open3D`, `OpenCV`, and `NumPy` for ground-plane removal (RANSAC), spatial ROI filtering, GPU-accelerated DBSCAN clustering, and BEV (Bird's-Eye View) rendering.
 - **Sensor Fusion Architecture:** Vectorized parallel matrix broadcasting with `PyTorch` CUDA tensors associates 2D camera detections with projected 3D LiDAR cluster centroids using factory-calibrated rigid transformation matrices.
-- **Determinism & Reproducibility:** A 100% reproducible environment powered by `Pixi` (the RoboStack conda ecosystem), enabling installation without system-level dependencies.
+- **Managed Environment:** `Pixi` manages the ROS 2 and Python dependencies through the RoboStack conda ecosystem. A compatible NVIDIA driver/GPU and the KITTI dataset remain external requirements.
 
 
 
@@ -42,17 +42,17 @@ The data flow spans across four decoupled nodes. Camera and LiDAR detections con
 
 ## 📊 Performance & Benchmarking
 
-The end-to-end pipeline has been rigorously profiled and automated across multiple consecutive evaluation runs to guarantee deterministic execution metrics.
+The benchmark runner automates repeated pipeline runs and collects timing and resource telemetry. The reported values describe the measured runs; they are observations, not guarantees of deterministic performance.
 
 ### Hardware Environment
 - **CPU:** 12th Gen Intel(R) Core(TM) i5-12400 (6 Cores / 12 Threads)
 - **GPU:** NVIDIA GeForce RTX 4060
 - **Dataset / Workload:** KITTI Sync Bag (`2011_09_29_drive_0071_sync`, ~5.0 GB)
 
-### End-to-End Execution Profile
+### Per-Component Runtime Profile
 Empirical metrics recorded across 3 consecutive automated evaluation runs at standard 1.0x native playback frequency (10 Hz).
 
-*Note: Each value is the median across the 3 completed runs. Mean is the per-run arithmetic mean; P95 is the median of the per-run P95 values, not a percentile pooled across all frames.*
+*Note: These are component-level callback/inference timings, not end-to-end sensor-to-output latency. Each value is the median across the 3 completed runs. Mean is the per-run arithmetic mean; P95 is the median of the per-run P95 values, not a percentile pooled across all frames.*
 
 | Pipeline Component | Underlying Operations / Framework | Mean (ms) | P95 (ms) | Target Bound |
 | :--- | :--- | ---: | ---: | :--- |
@@ -82,7 +82,7 @@ P99 values remain available in the [latest generated benchmark summary](benchmar
 - Linux x86-64 with an NVIDIA GPU and compatible drivers (CUDA 12.9 workflow).
 - A KITTI ROS 2 bag. The default launch expects `2011_09_29_drive_0071_sync/` in the repository root.
 
-The Pixi environment fully wraps ROS 2 Jazzy and all required system/Python dependencies cleanly in user space, ensuring cross-machine reproducibility.
+Pixi manages the ROS 2 Jazzy and Python packages in the project environment. The compatible NVIDIA driver, host system requirements, KITTI dataset, and calibration files remain external prerequisites; performance can vary across machines.
 
 ## 👁️ Camera Model & ONNX Serialization
 
@@ -196,9 +196,9 @@ The launch file accepts parameters such as `play_rate`, `playback_delay`, and cl
 - **Temporal Ghosting on BEV Cache:** Because the Fusion node conditionally omits publishing during empty cycles to reduce stream overhead, the asynchronous BEV visualizer retains the last valid detection pointer. In dynamic ego-motion scenarios, this can cause transient "ghost tracks" until the cache is explicitly overwritten by a new synchronized camera-LiDAR pair.
 
 ### Future Roadmap
-- [ ] Integrating a multi-object temporal tracker (Extended Kalman Filter / SORT) to compute object heading, velocity vectors, and handle transient occlusions.
-- [ ] Implementing dynamic Odometry Compensation using KITTI OXTS (GPS/IMU) telemetry data to establish stable global coordinate tracking.
-- [ ] Transitioning the core Fusion node to native ROS 2 Lifecycle C++ Components to achieve zero-copy data transport.
+- Integrating a multi-object temporal tracker (Extended Kalman Filter / SORT) to compute object heading, velocity vectors, and handle transient occlusions.
+- Implementing dynamic Odometry Compensation using KITTI OXTS (GPS/IMU) telemetry data to establish stable global coordinate tracking.
+- Transitioning the core Fusion node to native ROS 2 Lifecycle C++ Components to achieve zero-copy data transport.
 
 ---
 
