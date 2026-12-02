@@ -395,12 +395,38 @@ def aggregate_run_means(runs: list[dict[str, Any]]) -> dict[str, Any]:
     return aggregate
 
 
+def aggregate_run_p95(runs: list[dict[str, Any]]) -> dict[str, Any]:
+    aggregate: dict[str, Any] = {}
+    for metric in PATTERNS:
+        p95_values = [
+            run["timing"][metric]["p95"]
+            for run in runs
+            if run["timing"].get(metric) is not None
+        ]
+        aggregate[metric] = summarize(p95_values)
+    return aggregate
+
+
+def aggregate_run_p99(runs: list[dict[str, Any]]) -> dict[str, Any]:
+    aggregate: dict[str, Any] = {}
+    for metric in PATTERNS:
+        p99_values = [
+            run["timing"][metric]["p99"]
+            for run in runs
+            if run["timing"].get(metric) is not None
+        ]
+        aggregate[metric] = summarize(p99_values)
+    return aggregate
+
+
 def write_outputs(output_dir: Path, metadata: dict[str, Any], runs: list[dict[str, Any]]) -> None:
     completed_runs = [run for run in runs if run["status"] == "completed"]
     summary = {
         "metadata": metadata,
         "runs": runs,
         "median_of_run_means": aggregate_run_means(completed_runs),
+        "median_of_run_p95": aggregate_run_p95(completed_runs),
+        "median_of_run_p99": aggregate_run_p99(completed_runs),
     }
     (output_dir / "benchmark_summary.json").write_text(
         json.dumps(summary, indent=2, allow_nan=False) + "\n",
@@ -409,13 +435,29 @@ def write_outputs(output_dir: Path, metadata: dict[str, Any], runs: list[dict[st
 
     metric_columns = {
         "lidar_callback_mean_ms": "LiDAR Total Callback Cost",
+        "lidar_callback_p95_ms": "LiDAR Total Callback Cost",
+        "lidar_callback_p99_ms": "LiDAR Total Callback Cost",
         "camera_callback_mean_ms": "Camera Total Callback Cost",
+        "camera_callback_p95_ms": "Camera Total Callback Cost",
+        "camera_callback_p99_ms": "Camera Total Callback Cost",
         "lidar_pre_callback_age_mean_ms": "LiDAR Pre-Callback Age",
+        "lidar_pre_callback_age_p95_ms": "LiDAR Pre-Callback Age",
+        "lidar_pre_callback_age_p99_ms": "LiDAR Pre-Callback Age",
         "camera_pre_callback_age_mean_ms": "Camera Pre-Callback Age",
+        "camera_pre_callback_age_p95_ms": "Camera Pre-Callback Age",
+        "camera_pre_callback_age_p99_ms": "Camera Pre-Callback Age",
         "camera_inference_mean_ms": "Pure ONNX Inference",
+        "camera_inference_p95_ms": "Pure ONNX Inference",
+        "camera_inference_p99_ms": "Pure ONNX Inference",
         "fusion_compute_mean_ms": "Fusion Compute Interval",
+        "fusion_compute_p95_ms": "Fusion Compute Interval",
+        "fusion_compute_p99_ms": "Fusion Compute Interval",
         "fusion_callback_mean_ms": "Fusion Total Callback",
+        "fusion_callback_p95_ms": "Fusion Total Callback",
+        "fusion_callback_p99_ms": "Fusion Total Callback",
         "bev_render_mean_ms": "BEV Total Callback Cost",
+        "bev_render_p95_ms": "BEV Total Callback Cost",
+        "bev_render_p99_ms": "BEV Total Callback Cost",
     }
     csv_fields = [
         "run",
@@ -456,7 +498,8 @@ def write_outputs(output_dir: Path, metadata: dict[str, Any], runs: list[dict[st
                 row["gpu_util_pct_peak"] = round(gpu_util_stats["max"], 3)
             for column, metric in metric_columns.items():
                 stats = run["timing"].get(metric)
-                row[column] = round(stats["mean"], 3) if stats else ""
+                statistic = "p99" if column.endswith("_p99_ms") else "p95" if column.endswith("_p95_ms") else "mean"
+                row[column] = round(stats[statistic], 3) if stats else ""
             writer.writerow(row)
 
     report_lines = [
@@ -471,8 +514,8 @@ def write_outputs(output_dir: Path, metadata: dict[str, Any], runs: list[dict[st
         "",
         "Resource percentages are sampled once per configured interval. Pipeline CPU is normalized to total logical CPU capacity; GPU utilization is device-wide.",
         "",
-        "| Run | Status | Playback (s) | System CPU (%) | Pipeline CPU (%) | GPU mean / peak (%) | VRAM peak (MiB) | LiDAR callback (ms) | Camera inference (ms) | Fusion compute (ms) | Fusion callback (ms) | BEV render (ms) |",
-        "| ---: | :--- | ---: | ---: | ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Run | Status | Playback (s) | System CPU (%) | Pipeline CPU (%) | GPU mean / peak (%) | VRAM peak (MiB) | LiDAR callback mean/p95/p99 (ms) | Camera inference mean/p95/p99 (ms) | Fusion compute mean/p95/p99 (ms) | Fusion callback mean/p95/p99 (ms) | BEV render mean/p95/p99 (ms) |",
+        "| ---: | :--- | ---: | ---: | ---: | :---: | ---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for run in runs:
         resources = run["resources"]
@@ -495,28 +538,34 @@ def write_outputs(output_dir: Path, metadata: dict[str, Any], runs: list[dict[st
                 pipeline_cpu=f"{pipeline_cpu['mean']:.1f}" if pipeline_cpu else "n/a",
                 gpu=f"{gpu['mean']:.1f} / {gpu['max']:.1f}" if gpu else "n/a",
                 vram=f"{vram['max']:.0f}" if vram else "n/a",
-                lidar_callback=f"{lidar_callback['mean']:.2f}" if lidar_callback else "n/a",
-                camera_inference=f"{camera_inference['mean']:.2f}" if camera_inference else "n/a",
-                fusion_compute=f"{fusion_compute['mean']:.2f}" if fusion_compute else "n/a",
-                fusion_callback=f"{fusion_callback['mean']:.2f}" if fusion_callback else "n/a",
-                bev_render=f"{bev_render['mean']:.2f}" if bev_render else "n/a",
+                lidar_callback=f"{lidar_callback['mean']:.2f}/{lidar_callback['p95']:.2f}/{lidar_callback['p99']:.2f}" if lidar_callback else "n/a",
+                camera_inference=f"{camera_inference['mean']:.2f}/{camera_inference['p95']:.2f}/{camera_inference['p99']:.2f}" if camera_inference else "n/a",
+                fusion_compute=f"{fusion_compute['mean']:.2f}/{fusion_compute['p95']:.2f}/{fusion_compute['p99']:.2f}" if fusion_compute else "n/a",
+                fusion_callback=f"{fusion_callback['mean']:.2f}/{fusion_callback['p95']:.2f}/{fusion_callback['p99']:.2f}" if fusion_callback else "n/a",
+                bev_render=f"{bev_render['mean']:.2f}/{bev_render['p95']:.2f}/{bev_render['p99']:.2f}" if bev_render else "n/a",
             )
         )
     report_lines.extend(
         [
             "",
             "## Cross-run timing summary",
-            f"Median of each completed run's mean across {len(completed_runs)} runs; this is an observational summary, not a confidence interval.",
+            f"Mean, p95 and p99 values are summarized per completed run; cross-run values are medians across {len(completed_runs)} completed runs. This is an observational summary, not a confidence interval.",
             "",
-            "| Metric | Runs with samples | Median run mean (ms) | Min run mean (ms) | Max run mean (ms) |",
-            "| :--- | ---: | ---: | ---: | ---: |",
+            "| Metric | Runs with samples | Median run mean (ms) | P95 (ms) | Min run p95 (ms) | Max run p95 (ms) | P99 (ms) | Min run p99 (ms) | Max run p99 (ms) |",
+            "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
         ]
     )
-    aggregate = summary["median_of_run_means"]
-    for metric, stats in aggregate.items():
-        if stats:
+    aggregate_means = summary["median_of_run_means"]
+    aggregate_p95 = summary["median_of_run_p95"]
+    aggregate_p99 = summary["median_of_run_p99"]
+    for metric, mean_stats in aggregate_means.items():
+        p95_stats = aggregate_p95.get(metric)
+        p99_stats = aggregate_p99.get(metric)
+        if mean_stats and p95_stats and p99_stats:
             report_lines.append(
-                f"| {metric} | {stats['count']} | {stats['median']:.2f} | {stats['min']:.2f} | {stats['max']:.2f} |"
+                f"| {metric} | {mean_stats['count']} | {mean_stats['median']:.2f} | "
+                f"{p95_stats['median']:.2f} | {p95_stats['min']:.2f} | {p95_stats['max']:.2f} | "
+                f"{p99_stats['median']:.2f} | {p99_stats['min']:.2f} | {p99_stats['max']:.2f} |"
             )
     report_lines.extend(
         [

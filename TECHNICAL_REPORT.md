@@ -66,12 +66,10 @@ The diagram shows the four-node data flow. Camera and LiDAR detections converge 
 
 ## 3. Node Behavior
 
-# 3. Node Behavior
-
 ### 3.1. Camera Detection
-The `camera_detector_node` converts each incoming ROS image to a BGR array, resizes it to the `1248 x 384` network input dimension, converts it to RGB, rearranges it to an NCHW memory layout, and initializes a contiguous, normalized CPU tensor. The ONNX Runtime inference session prioritizes the `CUDAExecutionProvider`, falling back to the `CPUExecutionProvider` only upon failure. To eliminate initial hardware allocation spikes, the initialization routine executes two deterministic warm-up inferences utilizing explicit I/O binding.
+The `camera_detector_node` converts each incoming ROS image to a BGR array, resizes it to the `1248 x 384` network input dimension, converts it to RGB, rearranges it to an NCHW memory layout, and initializes a contiguous, normalized CPU tensor. The ONNX Runtime session is configured with the `CUDAExecutionProvider` followed by the `CPUExecutionProvider`; actual operator placement depends on provider support. During initialization, the node runs two zero-input warm-up inferences with explicit I/O binding to exercise the inference path before processing camera messages.
 
-For each frame, the node binds its CPU input tensor, binds the output directly to CUDA VRAM, invokes `run_with_iobinding()`, and transfers the resulting outputs back to the CPU for NumPy decoding and OpenCV non-maximum suppression (NMS). This I/O binding explicitly optimizes input/output memory placement; it does not achieve a fully zero-copy pipeline across the entire image stream, nor does it guarantee that all intermediate model sub-operations execute on CUDA kernels. The inference benchmark timer encompasses binding configuration, execution latency, and output memory copying. The supplied runtime snapshots report a **5 ms** pure inference interval and an approximate **12 ms** total callback execution cost; these verified empirical figures are retained as reported.
+For each frame, the node binds its CPU input tensor, binds the output directly to CUDA VRAM, invokes `run_with_iobinding()`, and transfers the resulting outputs back to the CPU for NumPy decoding and OpenCV non-maximum suppression (NMS). This I/O binding explicitly optimizes input/output memory placement; it does not achieve a fully zero-copy pipeline across the entire image stream, nor does it guarantee that all intermediate model sub-operations execute on CUDA kernels. The inference benchmark timer encompasses binding configuration, execution latency, and output memory copying. In the latest three-run benchmark, the median per-run inference mean was **4.93 ms** and the median per-run P95 was **7.81 ms**. Total camera callback cost was **11.50 ms** mean and **19.94 ms** P95 (each a median across runs).
 
 The annotated debug image is generated directly from the resized frame matrix, meaning all 2D detections are drawn and published natively in the `1248 x 384` model-input coordinate space.
 
@@ -80,23 +78,23 @@ The `lidar_cluster_node` instantiates a zero-copy NumPy view over the incoming `
 
 The sequential downstream processing pipeline is strictly ordered as follows: spatial ROI filtering, voxel downsampling, RANSAC-based ground plane segmentation, index-based point limiting, and spatial DBSCAN clustering. The rigid 15,000-point hard limit is enforced on the no-ground point subset *immediately following* RANSAC segmentation by selecting the first valid point indices; it does not act as a spatial bounding cap immediately after voxel downsampling. Bounding box extents and geometric spatial filters are computed in NumPy prior to publishing the ROS 3D detection clusters.
 
-Based on the final 3-run real-time evaluation matrix, this zero-copy on-device tensor index slicing workflow locked these processing tracks down to an exceptional operational footprint: achieving a median run mean of 0.02 ms for NumPy byte slicing, 21.12 ms for the GPU-accelerated CUDA DBSCAN cluster execution track, and an end-to-end LiDAR node total callback cost of 33.06 ms.
+In the latest three-run real-time evaluation matrix, the median per-run mean was **0.02 ms** for NumPy byte slicing, **20.73 ms** for GPU-accelerated CUDA DBSCAN, and **31.90 ms** for the total LiDAR callback. Their median per-run P95 values were **0.02 ms**, **31.13 ms**, and **46.05 ms**, respectively.
 
 ### 3.3. Frustum Fusion
-The `frustum_fusion_node` handles temporal alignment between the camera and LiDAR detection streams using an `ApproximateTimeSynchronizer` configured with a queue size of 3 and a 30 ms real-time frame pairing slop. PyTorch dynamically selects the CUDA execution backend when available, defaulting to the CPU otherwise. To minimize runtime latency, the node operates **completely independently of the ROS 2 TF network (containing no active TF subscribers)**, making it structurally immune to launch-layer static frame overrides (such as the `qz: 1.0` orientation). 
+The `frustum_fusion_node` handles temporal alignment between the camera and LiDAR detection streams using an `ApproximateTimeSynchronizer` configured with a queue size of 3 and a 30 ms pairing slop. PyTorch selects CUDA when available and otherwise uses the CPU. The node does not subscribe to TF; its projection uses the fixed KITTI calibration matrices instead, so changes to the TF tree do not update this projection.
 
-Instead, the node ingests the structurally raw 3D LiDAR point coordinate arrays from the `/detection/lidar_clusters` topic [source code context] and executes the 3D-to-2D perspective projection entirely inside GPU VRAM using factory-calibrated, rigid KITTI extrinsic (`T_lidar_to_cam_np`) [source code context] and intrinsic (`K_tensor`) matrices [source code context]. Points mapped behind the camera optical center or falling outside the buffered image space are instantly pruned via a vectorized CUDA mask [source code context].
+The node reads 3D cluster centers from `/detection/lidar_clusters` and projects them into the camera image using the `T_LIDAR_TO_CAM` extrinsic and `K_KITTI` intrinsic matrices from [calibration.py](ros2_ws/src/kitti_r1_perception/kitti_r1_perception/calibration.py). Tensor operations run on the selected PyTorch device (CUDA when available, CPU otherwise). Centers with camera-frame depth at or below 0.1 m are rejected. The projection then retains points inside the configured padded image bounds (`PADDING_X = 200`, `PADDING_Y = 100`).
 
-Rather than computing a full 3D frustum spatial intersection or a global one-to-one assignment, the node calculates the 2D Euclidean distance between the projected 3D cluster points (`uv_gpu_clipped`) [source code context] and the 2D camera detection bounding box centroids (`camera_pts_np`) [source code context] via a parallel PyTorch tensor broadcast matrix. A 3D cluster is deterministically associated with its nearest camera center if its 2D projection falls within the default 50-pixel `match_radius` threshold [source code context]. Following association, the `box_class_det` utility remaps class IDs using a heuristic evaluation of the 3D cluster dimensions and physical footprint thresholds.
+For association, the node calculates the 2D Euclidean distance between each retained projected LiDAR center and every camera detection center using PyTorch tensor broadcasting. Each LiDAR center is matched independently to its nearest camera center when the distance is below `match_radius` (default: 50 pixels); for centers within 10 m of the LiDAR origin, the node triples this radius. This is not a global one-to-one assignment. The `box_class_det` method can then adjust the camera class using LiDAR box dimensions and footprint heuristics. See [frustum_fusion_node.py](ros2_ws/src/kitti_r1_perception/kitti_r1_perception/frustum_fusion_node.py) for the implementation.
 
-Based on the final 3-run evaluation matrix running at native 10 Hz playback, this vectorized parallel processing workflow achieves a median run mean Fusion Compute Interval of 2.67 ms and a Fusion Total Callback time of 3.46 ms, executing with a median Fusion Timestamp Difference of 1.15 ms.
+In the latest three-run evaluation at native 10 Hz playback, the median per-run mean Fusion Compute Interval was **2.54 ms** and Fusion Total Callback was **3.38 ms**. Their median per-run P95 values were **5.34 ms** and **6.47 ms**. The median run mean timestamp difference remained **1.15 ms**.
 
-*Physical Sensor Limitation & Angular Re-emergence Note:* In the specific zone between 7 meters and 3 meters, high-profile targets experience an asymmetric physical blind-spot drop-out directly native to the KITTI collection vehicle's geometry and the Velodyne HDL-64E's laser diode block layout [source code context]. Because the target falls between the active vertical laser channels directly ahead of the bumper, points are physically absent from the raw incoming stream. However, as the target drifts laterally or enters outer angular scans, the sensor's asymmetric vertical diode distribution captures peripheral reflections [source code context]. Combined with the node's horizontal proximity padding (`PADDING_X = 200.0`), the system instantly re-associates the target on the periphery of the BEV display layout [source code context].
+*Near-range dropout note:* A target may be absent from incoming LiDAR clusters, but this report does not establish the physical cause of such dropouts. Fusion cannot recover a cluster that was not detected upstream. The projection padding only broadens the image bounds used for association; it does not restore missing LiDAR points or guarantee re-association. Any attribution to vehicle geometry or the HDL-64E channel layout should be validated against raw point-cloud data.
 
 ### 3.4. BEV Visualization
 The `bev_visualizer_node` caches the latest fused 3D detections and renders an updated Bird’s-Eye View (BEV) canvas whenever a valid no-ground point cloud arrives. This visualization node operates asynchronously; it does not strictly synchronize its inputs via message filters, nor does it cache raw camera images. Point data is parsed through a zero-copy NumPy view and rasterized onto a discrete pixel grid via flat index mapping. Range guides, ego-vehicle boundaries, and in-range fused 3D bounding boxes with exact yaw headings are drawn onto the matrix before publishing the `/visualization/bev_image` topic.
 
-Based on the final 3-run evaluation matrix, this asynchronous rendering method runs entirely independent of upstream topic slop, achieving a stable median run mean of 2.78 ms for the visual canvas generation cost [source code context].
+In the latest three-run evaluation, this asynchronous rendering method runs independently of upstream topic slop, with a median per-run mean of **2.76 ms** and P95 of **5.32 ms** for the visual canvas callback. See [bev_visualizer_node.py](ros2_ws/src/kitti_r1_perception/kitti_r1_perception/bev_visualizer_node.py) for the rendering and callback implementation.
 
 *Notes:* The displayed overlay FPS is the smoothed, low-pass filtered BEV render callback rate, not the end-to-end pipeline throughput. Because the fusion node conditionally publishes only non-empty detection arrays, a processing cycle with zero fused detections does not clear the active BEV memory pointer cache; the previous valid detection set remains visible until a new fused message overwrites the pointer.
 
@@ -129,15 +127,15 @@ The launch file defaults to the `2011_09_29_drive_0071_sync` bag, simulation tim
 The camera node writes 2D box centers using `bbox.center.position.x` and `.y`. Fusion accepts either that form or a center exposing direct `.x` and `.y` attributes. Camera class IDs and scores are stored under `ObjectHypothesisWithPose.hypothesis`; fusion and BEV also contain fallback handling for flat `class_id` and `score` fields. These statements describe the forms handled by this codebase.
 
 ## 5. Measurement Scope
-The table below reproduces a reported playback summary. Sample counts differ by metric. Pre-callback age is the node clock minus the message timestamp, not callback processing latency; it can be negative when simulated and message clocks are offset. The `GPU` and `CUDA` labels are retained from the telemetry, but the code can select CPU execution for Open3D and PyTorch, and ONNX Runtime is configured with both CUDA and CPU providers. Confirm the active device and provider when interpreting a run.
+The benchmark summary below covers three completed playback runs. Sample counts differ by metric. Per-run means and P95s are calculated from each run's samples; cross-run values are the medians of those per-run statistics. P99 remains in the raw benchmark output but is not used as the primary performance comparison because it emphasizes rare tail events. Pre-callback age is the node clock minus the message timestamp, not callback processing latency; it can be negative when simulated and message clocks are offset. The `GPU` and `CUDA` labels are retained from the telemetry, but the code can select CPU execution for Open3D and PyTorch, and ONNX Runtime is configured with both CUDA and CPU providers. Confirm the active device and provider when interpreting a run.
 
 
 ## 6. Reported Runtime Telemetry
 
-The supplied summary covers a reported 2,065-frame run on a desktop equipped with an NVIDIA GeForce RTX 4060 GPU and an Intel Core i5-12400 CPU. Values and sample counts are retained as supplied.
+The latest summary covers three 1.0x playback runs on a desktop equipped with an NVIDIA GeForce RTX 4060 GPU and an Intel Core i5-12400 CPU. Each playback took approximately 110.7 seconds. The benchmark's per-run values and cross-run aggregation are summarized below.
 
 ### 6.1. Runtime Log Snapshot (Single Frame Example)
-The following live telemetry excerpt demonstrates a typical single-frame execution cycle, capturing the immediate delta between raw compute kernels and total ROS 2 callback wrappers:
+The following illustrative live telemetry excerpt from an earlier runtime snapshot demonstrates a single-frame execution cycle, capturing the immediate delta between raw compute kernels and total ROS 2 callback wrappers. These individual values are not the latest three-run aggregates:
 
 ```text
 [camera_detector_node-2] ONNX Inference: 5.01ms  | Pre-Callback Age: -5.28ms | Total Callback: 12.76ms
@@ -148,25 +146,23 @@ The following live telemetry excerpt demonstrates a typical single-frame executi
 *Note: The BEV `PIPELINE` FPS text is calculated from intervals between render callbacks; it is not an independently measured end-to-end pipeline throughput.*
 
 ### 6.2. Automated Three-Run Benchmark Matrix (Statistical Cross-Run Summary)
-To confirm long-term stability and eliminate driver-level scheduling anomalies, the controller executed the same `2011_09_29_drive_0071_sync` bag three times at native 1.0x playback frequency (10 Hz). 
+The controller executed the same `2011_09_29_drive_0071_sync` bag three times at native 1.0x playback frequency (10 Hz). Each value below is the median of the corresponding per-run statistic; the P95 ranges show the minimum and maximum of those run-level percentiles.
 
-| Metric | Median of per-run means | Range across run means 
-| :--- | ---: | ---: | 
-| LiDAR total callback | 31.45 ms | 31.14–32.97 ms |
-| LiDAR DBSCAN | 20.25 ms | 20.03–21.68 ms |
-| Camera ONNX inference | 4.89 ms | 4.79–4.92 ms |
-| Fusion compute interval | 2.67 ms | 2.49–2.69 ms | 
-| Fusion total callback | 3.46 ms | 3.21–3.46 ms |
-| BEV render callback | 2.78 ms | 2.57–2.85 ms |
+| Metric | Median of run means | Median of run P95s | Range of run P95s |
+| :--- | ---: | ---: | :---: |
+| LiDAR total callback | 31.90 ms | 46.05 ms | 46.03–48.70 ms |
+| LiDAR DBSCAN | 20.73 ms | 31.13 ms | 30.79–31.98 ms |
+| Camera ONNX inference | 4.93 ms | 7.81 ms | 7.70–7.92 ms |
+| Camera total callback | 11.50 ms | 19.94 ms | 19.13–20.50 ms |
+| Fusion compute interval | 2.54 ms | 5.34 ms | 4.45–5.34 ms |
+| Fusion total callback | 3.38 ms | 6.47 ms | 6.27–6.79 ms |
+| BEV render callback | 2.76 ms | 5.32 ms | 5.31–5.65 ms |
 
-
-Raw logs, one-second resource samples, JSON metadata, and run summaries are linked from the [generated benchmark summary](benchmark_results/20261027_184942_437711/benchmark_summary.md).
-
+Raw logs, one-second resource samples, JSON metadata, and per-run summaries are linked from the [latest generated benchmark summary](benchmark_results/20261202_175751_212718/benchmark_summary.md).
 
 📊 Structural Insights from the 1.0x Real-Time Update
 
-• Drastically Tightened Variance (Range): Look at the Fusion total callback range, which stabilizes tightly between 3.21–3.46 ms at full native speed with a standard deviation of just **σ = 0.14 ms**. This proves that playing the dataset at its original 10 Hz frequency helps the ApproximateTimeSynchronizer maintain an optimal queue, eliminating buffer searching jitter on the CPU.
-• Deterministic VRAM Processing: The LiDAR DBSCAN range (20.03–21.68 ms) shows an exceptionally tight standard deviation of **σ = 0.73 ms** (variance of **0.54 ms²**) across three entire evaluation runs, indicating that the MAX_GPU_COMPUTE_POINTS allocation ceiling completely blocks driver-level cache churn.
+• Mean Latency Remains Broadly Consistent: Compared with the **2026-10-27** benchmark, the latest mean timings are similar overall. LiDAR timings are slightly higher, while camera, fusion, and BEV timings are essentially unchanged; these separate three-run measurements do not indicate a material pipeline slowdown.
 
 
 ## References

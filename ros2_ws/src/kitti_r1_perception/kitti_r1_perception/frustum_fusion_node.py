@@ -1,9 +1,11 @@
+
 import rclpy
 from rclpy.node import Node
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
 from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
-from vision_msgs.msg import Detection3DArray, Detection2DArray, ObjectHypothesisWithPose
+from vision_msgs.msg import Detection3DArray, Detection2DArray, Detection3D, ObjectHypothesisWithPose
+
 import numpy as np
 import message_filters
 import torch 
@@ -27,6 +29,8 @@ class FrustumFusionNode(Node):
         # --- Fusion parameters ---
         self.declare_parameter('match_radius', 50.0)  # Maximum 2D association distance in pixels.
         self.match_radius = self.get_parameter('match_radius').value
+
+        
 
         self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         self.get_logger().info(f'Using device: {self.device}')
@@ -114,7 +118,6 @@ class FrustumFusionNode(Node):
             )
             return
 
-        self.match_radius = self.get_parameter('match_radius').value
         num_3d = len(lidar_msg.detections)
         num_2d = len(camera_msg.detections)
 
@@ -177,6 +180,10 @@ class FrustumFusionNode(Node):
 
             # Keep projections within the buffered camera field of view.
             fov_indices = torch.where(in_fov_mask)[0]
+            if fov_indices.numel() == 0:
+                self.get_logger().info("Sync Match: No projected points within buffered camera FOV, skipping frame.")
+                return
+
             uv_gpu_clipped = uv_gpu[fov_indices]
             
         except RuntimeError as e:
@@ -247,21 +254,25 @@ class FrustumFusionNode(Node):
 
     def fuse_lidar_and_camera_detections(self, camera_msg, lidar_msg, min_dists_cpu, best_2d_indices_cpu, valid_indices_cpu, fused_detections):
         for i, lidar_idx in enumerate(valid_indices_cpu):
-            det_3d = lidar_msg.detections[lidar_idx]
+            raw_det_3d = lidar_msg.detections[lidar_idx]
 
             # Compute the cluster distance from the sensor origin.
-            cx = float(det_3d.bbox.center.position.x)
-            cy = float(det_3d.bbox.center.position.y)
-            distance_meters = np.hypot(cx, cy)
+            cx = float(raw_det_3d.bbox.center.position.x)
+            cy = float(raw_det_3d.bbox.center.position.y)
+            distance_meters = cx * cx + cy * cy
             
             # Start with the configured association radius.
             current_match_radius = self.match_radius
             
             # Increase the radius for nearby objects to accommodate larger image distortions.
-            if distance_meters <= 10.0:
+            if distance_meters <= 100.0:
                 current_match_radius = self.match_radius * 3.0
 
             if min_dists_cpu[i] < current_match_radius:
+                det_3d = Detection3D()
+                det_3d.header = raw_det_3d.header
+                det_3d.bbox = raw_det_3d.bbox
+                det_3d.id = raw_det_3d.id
                 best_match_2d = camera_msg.detections[best_2d_indices_cpu[i]]
 
                 # Read the LiDAR box dimensions.
@@ -272,9 +283,6 @@ class FrustumFusionNode(Node):
                 # Compute geometric features for class correction.
                 horizontal_footprint_area = sx * sy
                 aspect_ratio = max(sx, sy) / max(min(sx, sy), 0.001)  # Length-to-width ratio.
-                
-                # Replace any existing class hypotheses.
-                det_3d.results = []
 
                 for res_2d in best_match_2d.results:
                     inst_hypothesis = ObjectHypothesisWithPose()

@@ -50,25 +50,29 @@ The end-to-end pipeline has been rigorously profiled and automated across multip
 - **Dataset / Workload:** KITTI Sync Bag (`2011_09_29_drive_0071_sync`, ~5.0 GB)
 
 ### End-to-End Execution Profile
-Empirical metrics recorded across 3 consecutive automated evaluation runs at standard 1.0x native playback frequency (10 Hz). 
+Empirical metrics recorded across 3 consecutive automated evaluation runs at standard 1.0x native playback frequency (10 Hz).
 
-*Note: Latency values represent the median of each completed run's mean execution time (not the p50 value of the raw frame-by-frame distribution).*
+*Note: Each value is the median across the 3 completed runs. Mean is the per-run arithmetic mean; P95 is the median of the per-run P95 values, not a percentile pooled across all frames.*
 
-| Pipeline Component | Underlying Operations / Framework | Performance Metric (Median of Means) | Target Bound |
-| :--- | :--- | :--- | :--- |
-| **LiDAR Processing** | NumPy ROI Filter + **Open3D GPU CUDA RANSAC & DBSCAN** | **31.45 ms** (Total Callback) | < 100.0 ms (10Hz) |
-| **Camera Inference** | **ONNX Runtime (CUDA Execution Provider)** | **4.89 ms** (Pure Inference) | < 33.3 ms (30Hz) |
-| **Geometric Fusion** | Association & Extrinsic PyTorch Broadcasting | **2.67 ms** (Compute Interval) | < 10.0 ms |
-| **BEV Visualization** | Asynchronous Bird's-Eye-View Canvas Render | **2.78 ms** (Total Callback) | < 20.0 ms |
+| Pipeline Component | Underlying Operations / Framework | Mean (ms) | P95 (ms) | Target Bound |
+| :--- | :--- | ---: | ---: | :--- |
+| **LiDAR Processing** | NumPy ROI Filter + **Open3D GPU CUDA RANSAC & DBSCAN** (Total Callback) | **31.90** | **46.05** | < 100.0 ms (10Hz) |
+| **Camera Inference** | **ONNX Runtime (CUDA Execution Provider)** (Pure Inference) | **4.93** | **7.81** | < 33.3 ms (30Hz) |
+| **Geometric Fusion** | Association & Extrinsic PyTorch Broadcasting (Compute Interval) | **2.54** | **5.34** | < 10.0 ms |
+| **BEV Visualization** | Asynchronous Bird's-Eye-View Canvas Render (Total Callback) | **2.76** | **5.32** | < 20.0 ms |
 
 ### Key Bottleneck Analysis
-- **GPU CUDA DBSCAN (3D Spatial Clustering):** **20.25 ms** (median run mean). Represents the primary processing loop footprint, showing an exceptionally tight variance across the entire evaluation track.
-- **Total Camera Callback Overhead:** **11.31 ms**. While pure ONNX CUDA inference requires only 4.89 ms, the remaining overhead is bound to CPU-side image preprocessing, layout restructuring to NCHW, GPU-CPU memory transfer, and OpenCV Non-Maximum Suppression (NMS).
-- **Total Fusion Callback:** **3.46 ms**. Maintained via an optimized `ApproximateTimeSynchronizer` queue layout.
+- **GPU CUDA DBSCAN (3D Spatial Clustering):** **20.73 ms mean / 31.13 ms P95**. It remains the primary LiDAR processing cost.
+- **Total Camera Callback:** **11.50 ms mean / 19.94 ms P95**. Pure ONNX inference requires 4.93 ms on average; the remaining overhead includes CPU-side image preprocessing, layout restructuring to NCHW, GPU-CPU memory transfer, and OpenCV Non-Maximum Suppression (NMS).
+- **Total Fusion Callback:** **3.38 ms mean / 6.47 ms P95**, measured with the configured `ApproximateTimeSynchronizer`.
+
+Compared with the **2026-10-27** benchmark, the latest mean timings are broadly similar: LiDAR timings are slightly higher, while camera, fusion, and BEV timings are essentially unchanged. These small differences across separate three-run benchmarks do not indicate a material overall pipeline slowdown.
 
 ### Resource Utilization Summary
-- **Memory Footprint:** Peak VRAM consumption stabilized at **~1435 MiB**.
-- **Hardware Load:** Device-wide GPU utilization maintained a lean **10.0% mean / 15.0% peak**, leaving substantial headroom for additional tracking and control modules.
+- **Memory Footprint:** Peak VRAM consumption stayed near **1392 MiB** across the three runs.
+- **Hardware Load:** The median of per-run mean GPU utilization was **9.7%**, with a maximum observed peak of **14.0%**, leaving substantial headroom for additional tracking and control modules.
+
+P99 values remain available in the [latest generated benchmark summary](benchmark_results/20261202_175751_212718/benchmark_summary.md), but are not used as the main comparison here because they emphasize rare tail events.
 
 ---
 

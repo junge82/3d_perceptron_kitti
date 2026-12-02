@@ -1,0 +1,1177 @@
+{
+  "metadata": {
+    "created_utc": "2026-12-02T16:57:51+00:00",
+    "requested_runs": 3,
+    "bag_path": "/home/gergo/work/3d_perceptron_kitti/2011_09_29_drive_0071_sync",
+    "bag_size_bytes": 5012821546,
+    "play_rate": 1.0,
+    "playback_delay_s": 8.0,
+    "sample_interval_s": 1.0,
+    "run_timeout_s": 900.0,
+    "build_performed": true,
+    "system": {
+      "hostname": "BlackJack",
+      "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+      "python": "3.12.13",
+      "ros_distro": "jazzy",
+      "cpu_model": "12th Gen Intel(R) Core(TM) i5-12400",
+      "logical_cpu_count": 12,
+      "memory_total_bytes": 33415196672,
+      "gpu_name": "NVIDIA GeForce RTX 4060",
+      "gpu_driver": "620.70.06",
+      "gpu_memory_total_mb": 8188.0
+    },
+    "git": {
+      "commit": "cb74817",
+      "worktree_dirty": true
+    }
+  },
+  "runs": [
+    {
+      "run": 1,
+      "status": "completed",
+      "launch_started_utc": "2026-12-02T16:57:53+00:00",
+      "playback_started_utc": "2026-12-02T16:58:02+00:00",
+      "launch_duration_s": 120.71040587000016,
+      "playback_duration_s": 110.69658668500006,
+      "exit_code": 0,
+      "bag_exit_code": 0,
+      "command": [
+        "bash",
+        "-c",
+        "source /home/gergo/work/3d_perceptron_kitti/install/setup.bash && exec ros2 launch kitti_r1_perception myperception.launch.py bag_path:=/home/gergo/work/3d_perceptron_kitti/2011_09_29_drive_0071_sync play_rate:=1.0 playback_delay:=8.0 shutdown_on_bag_exit:=true"
+      ],
+      "pipeline_log": "benchmark_results/20261202_175751_212718/run_01/pipeline.log",
+      "resource_log": "benchmark_results/20261202_175751_212718/run_01/resource_usage.csv",
+      "resource_samples": 107,
+      "monitor_errors": [],
+      "timing": {
+        "LiDAR Pre-Callback Age": {
+          "count": 1028,
+          "mean": 6.753103112840466,
+          "median": 7.279999999999999,
+          "p95": 31.4395,
+          "p99": 39.6184,
+          "min": -26.83,
+          "max": 93.25
+        },
+        "Camera Pre-Callback Age": {
+          "count": 1008,
+          "mean": -5.293521825396826,
+          "median": -5.945,
+          "p95": 16.069499999999998,
+          "p99": 20.5372,
+          "min": -25.51,
+          "max": 26.71
+        },
+        "Numpy Byte Slice": {
+          "count": 1028,
+          "mean": 0.019416342412451364,
+          "median": 0.02,
+          "p95": 0.02,
+          "p99": 0.03,
+          "min": 0.01,
+          "max": 0.06
+        },
+        "NumPy ROI Filter": {
+          "count": 1028,
+          "mean": 1.6403696498054474,
+          "median": 1.52,
+          "p95": 2.1,
+          "p99": 4.650300000000001,
+          "min": 1.18,
+          "max": 7.53
+        },
+        "GPU VRAM Upload Cost": {
+          "count": 1028,
+          "mean": 0.3301459143968871,
+          "median": 0.3,
+          "p95": 0.45,
+          "p99": 0.8911000000000013,
+          "min": 0.24,
+          "max": 5.05
+        },
+        "GPU CUDA RANSAC Cost": {
+          "count": 1028,
+          "mean": 2.6225291828793775,
+          "median": 1.97,
+          "p95": 5.842999999999999,
+          "p99": 8.603300000000004,
+          "min": 1.22,
+          "max": 16.95
+        },
+        "GPU CUDA DBSCAN Cost": {
+          "count": 1028,
+          "mean": 20.321653696498053,
+          "median": 18.465,
+          "p95": 30.7865,
+          "p99": 53.492900000000105,
+          "min": 9.89,
+          "max": 141.08
+        },
+        "ROS Message Loop": {
+          "count": 1028,
+          "mean": 3.9516634241245137,
+          "median": 3.615,
+          "p95": 7.332999999999999,
+          "p99": 10.4446,
+          "min": 1.33,
+          "max": 13.5
+        },
+        "LiDAR Total Callback Cost": {
+          "count": 1028,
+          "mean": 31.895690661478596,
+          "median": 29.85,
+          "p95": 46.047999999999995,
+          "p99": 64.93630000000003,
+          "min": 16.8,
+          "max": 156.06
+        },
+        "Camera Total Callback Cost": {
+          "count": 1008,
+          "mean": 11.503561507936508,
+          "median": 9.94,
+          "p95": 20.496,
+          "p99": 24.57229999999999,
+          "min": 7.39,
+          "max": 35.35
+        },
+        "Pure ONNX Inference": {
+          "count": 1008,
+          "mean": 4.928918650793651,
+          "median": 4.38,
+          "p95": 7.81,
+          "p99": 10.187199999999997,
+          "min": 3.89,
+          "max": 13.92
+        },
+        "GPU Processing Time": null,
+        "Fusion Compute Interval": {
+          "count": 904,
+          "mean": 3.3031305309734513,
+          "median": 1.6,
+          "p95": 5.34,
+          "p99": 43.22900000000013,
+          "min": 1.3,
+          "max": 202.95
+        },
+        "Fusion Total Callback": {
+          "count": 904,
+          "mean": 4.196426991150442,
+          "median": 2.33,
+          "p95": 6.793999999999996,
+          "p99": 43.88230000000013,
+          "min": 1.59,
+          "max": 204.11
+        },
+        "Fusion Timestamp Difference": {
+          "count": 904,
+          "mean": 1.1462389380530973,
+          "median": 1.105,
+          "p95": 1.57,
+          "p99": 1.59,
+          "min": 0.42,
+          "max": 2.6
+        },
+        "BEV Pure Render Cost": null,
+        "BEV Total Callback Cost": {
+          "count": 53,
+          "mean": 2.5881132075471696,
+          "median": 2.1,
+          "p95": 5.306,
+          "p99": 5.902399999999999,
+          "min": 1.42,
+          "max": 5.97
+        }
+      },
+      "resources": {
+        "system_cpu_pct": {
+          "count": 107,
+          "mean": 99.09252336448598,
+          "median": 100.0,
+          "p95": 100.0,
+          "p99": 100.0,
+          "min": 49.1,
+          "max": 100.0
+        },
+        "pipeline_cpu_pct_of_host": {
+          "count": 107,
+          "mean": 0.10319314641744548,
+          "median": 0.08333333333333333,
+          "p95": 0.16666666666666666,
+          "p99": 0.16666666666666666,
+          "min": 0.0,
+          "max": 0.16666666666666666
+        },
+        "pipeline_cpu_cores": {
+          "count": 107,
+          "mean": 0.012383177570093457,
+          "median": 0.01,
+          "p95": 0.02,
+          "p99": 0.02,
+          "min": 0.0,
+          "max": 0.02
+        },
+        "pipeline_rss_mb": {
+          "count": 107,
+          "mean": 4186.488573306075,
+          "median": 4194.203125,
+          "p95": 4220.053125,
+          "p99": 4244.374140625,
+          "min": 3567.31640625,
+          "max": 4252.53125
+        },
+        "system_ram_pct": {
+          "count": 107,
+          "mean": 21.83551401869159,
+          "median": 21.9,
+          "p95": 22.0,
+          "p99": 22.0,
+          "min": 20.0,
+          "max": 22.1
+        },
+        "gpu_util_pct": {
+          "count": 107,
+          "mean": 9.710280373831775,
+          "median": 10.0,
+          "p95": 13.0,
+          "p99": 13.939999999999998,
+          "min": 4.0,
+          "max": 14.0
+        },
+        "gpu_memory_util_pct": {
+          "count": 107,
+          "mean": 1.9158878504672898,
+          "median": 2.0,
+          "p95": 2.0,
+          "p99": 3.0,
+          "min": 1.0,
+          "max": 3.0
+        },
+        "gpu_memory_used_mb": {
+          "count": 107,
+          "mean": 1346.056074766355,
+          "median": 1359.0,
+          "p95": 1391.0,
+          "p99": 1391.0,
+          "min": 983.0,
+          "max": 1391.0
+        },
+        "gpu_memory_total_mb": {
+          "count": 107,
+          "mean": 8188.0,
+          "median": 8188.0,
+          "p95": 8188.0,
+          "p99": 8188.0,
+          "min": 8188.0,
+          "max": 8188.0
+        },
+        "gpu_power_w": null
+      },
+      "interrupted": false
+    },
+    {
+      "run": 2,
+      "status": "completed",
+      "launch_started_utc": "2026-12-02T16:59:54+00:00",
+      "playback_started_utc": "2026-12-02T17:00:03+00:00",
+      "launch_duration_s": 120.78407344200014,
+      "playback_duration_s": 110.77229567600034,
+      "exit_code": 0,
+      "bag_exit_code": 0,
+      "command": [
+        "bash",
+        "-c",
+        "source /home/gergo/work/3d_perceptron_kitti/install/setup.bash && exec ros2 launch kitti_r1_perception myperception.launch.py bag_path:=/home/gergo/work/3d_perceptron_kitti/2011_09_29_drive_0071_sync play_rate:=1.0 playback_delay:=8.0 shutdown_on_bag_exit:=true"
+      ],
+      "pipeline_log": "benchmark_results/20261202_175751_212718/run_02/pipeline.log",
+      "resource_log": "benchmark_results/20261202_175751_212718/run_02/resource_usage.csv",
+      "resource_samples": 107,
+      "monitor_errors": [],
+      "timing": {
+        "LiDAR Pre-Callback Age": {
+          "count": 1027,
+          "mean": 6.941236611489776,
+          "median": 7.82,
+          "p95": 31.59699999999997,
+          "p99": 40.979600000000005,
+          "min": -29.02,
+          "max": 89.02
+        },
+        "Camera Pre-Callback Age": {
+          "count": 1007,
+          "mean": -5.054200595829196,
+          "median": -5.82,
+          "p95": 16.494,
+          "p99": 20.14799999999999,
+          "min": -25.66,
+          "max": 25.65
+        },
+        "Numpy Byte Slice": {
+          "count": 1027,
+          "mean": 0.019406037000973708,
+          "median": 0.02,
+          "p95": 0.02,
+          "p99": 0.03,
+          "min": 0.01,
+          "max": 0.12
+        },
+        "NumPy ROI Filter": {
+          "count": 1027,
+          "mean": 1.61713729308666,
+          "median": 1.5,
+          "p95": 2.1169999999999995,
+          "p99": 3.895400000000002,
+          "min": 1.17,
+          "max": 13.46
+        },
+        "GPU VRAM Upload Cost": {
+          "count": 1027,
+          "mean": 0.32459591041869523,
+          "median": 0.28,
+          "p95": 0.41,
+          "p99": 0.9474,
+          "min": 0.24,
+          "max": 6.57
+        },
+        "GPU CUDA RANSAC Cost": {
+          "count": 1027,
+          "mean": 2.575189873417721,
+          "median": 1.98,
+          "p95": 5.660999999999998,
+          "p99": 8.6544,
+          "min": 1.15,
+          "max": 18.43
+        },
+        "GPU CUDA DBSCAN Cost": {
+          "count": 1027,
+          "mean": 21.601626095423562,
+          "median": 19.37,
+          "p95": 31.983999999999977,
+          "p99": 84.1496,
+          "min": 10.0,
+          "max": 152.19
+        },
+        "ROS Message Loop": {
+          "count": 1027,
+          "mean": 3.8109542356377797,
+          "median": 3.49,
+          "p95": 6.821999999999996,
+          "p99": 10.224400000000001,
+          "min": 1.29,
+          "max": 20.34
+        },
+        "LiDAR Total Callback Cost": {
+          "count": 1027,
+          "mean": 33.104479065238564,
+          "median": 30.5,
+          "p95": 48.69799999999999,
+          "p99": 100.18220000000007,
+          "min": 16.8,
+          "max": 161.41
+        },
+        "Camera Total Callback Cost": {
+          "count": 1007,
+          "mean": 11.575650446871897,
+          "median": 9.86,
+          "p95": 19.941,
+          "p99": 27.702599999999954,
+          "min": 7.3,
+          "max": 70.86
+        },
+        "Pure ONNX Inference": {
+          "count": 1007,
+          "mean": 4.926037735849057,
+          "median": 4.22,
+          "p95": 7.920999999999998,
+          "p99": 12.118799999999998,
+          "min": 3.88,
+          "max": 22.39
+        },
+        "GPU Processing Time": null,
+        "Fusion Compute Interval": {
+          "count": 883,
+          "mean": 2.4924122310305776,
+          "median": 1.55,
+          "p95": 4.446999999999999,
+          "p99": 14.164599999999801,
+          "min": 1.29,
+          "max": 229.47
+        },
+        "Fusion Total Callback": {
+          "count": 883,
+          "mean": 3.3569535673839184,
+          "median": 2.3,
+          "p95": 6.268999999999999,
+          "p99": 14.56239999999979,
+          "min": 1.53,
+          "max": 230.29
+        },
+        "Fusion Timestamp Difference": {
+          "count": 883,
+          "mean": 1.1472140430351077,
+          "median": 1.11,
+          "p95": 1.57,
+          "p99": 1.6,
+          "min": 0.42,
+          "max": 2.6
+        },
+        "BEV Pure Render Cost": null,
+        "BEV Total Callback Cost": {
+          "count": 53,
+          "mean": 2.763584905660377,
+          "median": 1.91,
+          "p95": 5.3199999999999985,
+          "p99": 13.413999999999957,
+          "min": 1.4,
+          "max": 20.33
+        }
+      },
+      "resources": {
+        "system_cpu_pct": {
+          "count": 107,
+          "mean": 99.12990654205608,
+          "median": 100.0,
+          "p95": 100.0,
+          "p99": 100.0,
+          "min": 41.8,
+          "max": 100.0
+        },
+        "pipeline_cpu_pct_of_host": {
+          "count": 107,
+          "mean": 0.10179127725856697,
+          "median": 0.08333333333333333,
+          "p95": 0.16666666666666666,
+          "p99": 0.2371666666666665,
+          "min": 0.0,
+          "max": 0.24166666666666667
+        },
+        "pipeline_cpu_cores": {
+          "count": 107,
+          "mean": 0.012214953271028037,
+          "median": 0.01,
+          "p95": 0.02,
+          "p99": 0.02845999999999998,
+          "min": 0.0,
+          "max": 0.028999999999999998
+        },
+        "pipeline_rss_mb": {
+          "count": 107,
+          "mean": 4177.672057535046,
+          "median": 4187.9609375,
+          "p95": 4203.37109375,
+          "p99": 4238.32734375,
+          "min": 3305.2890625,
+          "max": 4240.921875
+        },
+        "system_ram_pct": {
+          "count": 107,
+          "mean": 21.842990654205607,
+          "median": 21.9,
+          "p95": 22.0,
+          "p99": 22.1,
+          "min": 19.2,
+          "max": 22.2
+        },
+        "gpu_util_pct": {
+          "count": 107,
+          "mean": 9.42056074766355,
+          "median": 10.0,
+          "p95": 12.0,
+          "p99": 12.0,
+          "min": 6.0,
+          "max": 13.0
+        },
+        "gpu_memory_util_pct": {
+          "count": 107,
+          "mean": 1.9065420560747663,
+          "median": 2.0,
+          "p95": 2.0,
+          "p99": 2.0,
+          "min": 1.0,
+          "max": 2.0
+        },
+        "gpu_memory_used_mb": {
+          "count": 107,
+          "mean": 1346.5420560747664,
+          "median": 1360.0,
+          "p95": 1392.0,
+          "p99": 1392.0,
+          "min": 953.0,
+          "max": 1392.0
+        },
+        "gpu_memory_total_mb": {
+          "count": 107,
+          "mean": 8188.0,
+          "median": 8188.0,
+          "p95": 8188.0,
+          "p99": 8188.0,
+          "min": 8188.0,
+          "max": 8188.0
+        },
+        "gpu_power_w": null
+      },
+      "interrupted": false
+    },
+    {
+      "run": 3,
+      "status": "completed",
+      "launch_started_utc": "2026-12-02T17:01:55+00:00",
+      "playback_started_utc": "2026-12-02T17:02:04+00:00",
+      "launch_duration_s": 120.68740444600007,
+      "playback_duration_s": 110.675621546,
+      "exit_code": 0,
+      "bag_exit_code": 0,
+      "command": [
+        "bash",
+        "-c",
+        "source /home/gergo/work/3d_perceptron_kitti/install/setup.bash && exec ros2 launch kitti_r1_perception myperception.launch.py bag_path:=/home/gergo/work/3d_perceptron_kitti/2011_09_29_drive_0071_sync play_rate:=1.0 playback_delay:=8.0 shutdown_on_bag_exit:=true"
+      ],
+      "pipeline_log": "benchmark_results/20261202_175751_212718/run_03/pipeline.log",
+      "resource_log": "benchmark_results/20261202_175751_212718/run_03/resource_usage.csv",
+      "resource_samples": 107,
+      "monitor_errors": [],
+      "timing": {
+        "LiDAR Pre-Callback Age": {
+          "count": 1050,
+          "mean": 5.0968285714285715,
+          "median": 5.9,
+          "p95": 30.770499999999995,
+          "p99": 38.5106,
+          "min": -288.3,
+          "max": 77.6
+        },
+        "Camera Pre-Callback Age": {
+          "count": 1026,
+          "mean": -5.865380116959065,
+          "median": -7.015000000000001,
+          "p95": 17.36,
+          "p99": 20.7425,
+          "min": -24.75,
+          "max": 26.72
+        },
+        "Numpy Byte Slice": {
+          "count": 1050,
+          "mean": 0.018857142857142857,
+          "median": 0.02,
+          "p95": 0.02,
+          "p99": 0.03,
+          "min": 0.01,
+          "max": 0.06
+        },
+        "NumPy ROI Filter": {
+          "count": 1050,
+          "mean": 1.616047619047619,
+          "median": 1.51,
+          "p95": 1.9854999999999996,
+          "p99": 4.5651,
+          "min": 1.25,
+          "max": 10.65
+        },
+        "GPU VRAM Upload Cost": {
+          "count": 1050,
+          "mean": 0.3360761904761905,
+          "median": 0.29,
+          "p95": 0.45,
+          "p99": 1.2756999999999994,
+          "min": 0.23,
+          "max": 3.95
+        },
+        "GPU CUDA RANSAC Cost": {
+          "count": 1050,
+          "mean": 2.6576666666666666,
+          "median": 1.96,
+          "p95": 6.027499999999997,
+          "p99": 8.440199999999999,
+          "min": 1.26,
+          "max": 9.91
+        },
+        "GPU CUDA DBSCAN Cost": {
+          "count": 1050,
+          "mean": 20.734238095238094,
+          "median": 18.14,
+          "p95": 31.1265,
+          "p99": 89.65429999999994,
+          "min": 9.16,
+          "max": 172.36
+        },
+        "ROS Message Loop": {
+          "count": 1050,
+          "mean": 3.6421047619047617,
+          "median": 3.37,
+          "p95": 6.71,
+          "p99": 8.716299999999999,
+          "min": 1.33,
+          "max": 21.89
+        },
+        "LiDAR Total Callback Cost": {
+          "count": 1050,
+          "mean": 31.845314285714288,
+          "median": 29.494999999999997,
+          "p95": 46.02949999999999,
+          "p99": 100.0576999999999,
+          "min": 15.98,
+          "max": 182.32
+        },
+        "Camera Total Callback Cost": {
+          "count": 1026,
+          "mean": 11.137826510721247,
+          "median": 9.78,
+          "p95": 19.1325,
+          "p99": 24.2375,
+          "min": 7.21,
+          "max": 37.53
+        },
+        "Pure ONNX Inference": {
+          "count": 1026,
+          "mean": 4.894649122807017,
+          "median": 4.365,
+          "p95": 7.7,
+          "p99": 10.2625,
+          "min": 3.89,
+          "max": 13.09
+        },
+        "GPU Processing Time": null,
+        "Fusion Compute Interval": {
+          "count": 912,
+          "mean": 2.5411293859649127,
+          "median": 1.59,
+          "p95": 5.343499999999998,
+          "p99": 13.619499999999965,
+          "min": 1.29,
+          "max": 205.26
+        },
+        "Fusion Total Callback": {
+          "count": 912,
+          "mean": 3.380844298245614,
+          "median": 2.36,
+          "p95": 6.47,
+          "p99": 14.124699999999969,
+          "min": 1.57,
+          "max": 206.39
+        },
+        "Fusion Timestamp Difference": {
+          "count": 912,
+          "mean": 1.1500548245614035,
+          "median": 1.12,
+          "p95": 1.57,
+          "p99": 1.6,
+          "min": 0.42,
+          "max": 2.6
+        },
+        "BEV Pure Render Cost": null,
+        "BEV Total Callback Cost": {
+          "count": 53,
+          "mean": 2.8567924528301885,
+          "median": 2.37,
+          "p95": 5.648,
+          "p99": 6.8119999999999985,
+          "min": 1.29,
+          "max": 7.02
+        }
+      },
+      "resources": {
+        "system_cpu_pct": {
+          "count": 107,
+          "mean": 98.86635514018693,
+          "median": 100.0,
+          "p95": 100.0,
+          "p99": 100.0,
+          "min": 6.9,
+          "max": 100.0
+        },
+        "pipeline_cpu_pct_of_host": {
+          "count": 107,
+          "mean": 0.10319314641744548,
+          "median": 0.08333333333333333,
+          "p95": 0.15833333333333333,
+          "p99": 0.2371666666666665,
+          "min": 0.0,
+          "max": 0.24166666666666667
+        },
+        "pipeline_cpu_cores": {
+          "count": 107,
+          "mean": 0.012383177570093457,
+          "median": 0.01,
+          "p95": 0.019,
+          "p99": 0.02845999999999998,
+          "min": 0.0,
+          "max": 0.028999999999999998
+        },
+        "pipeline_rss_mb": {
+          "count": 107,
+          "mean": 4177.098970502337,
+          "median": 4196.29296875,
+          "p95": 4208.9,
+          "p99": 4211.197109375,
+          "min": 2795.5390625,
+          "max": 4221.7421875
+        },
+        "system_ram_pct": {
+          "count": 107,
+          "mean": 21.840186915887852,
+          "median": 21.9,
+          "p95": 22.0,
+          "p99": 22.0,
+          "min": 18.3,
+          "max": 22.0
+        },
+        "gpu_util_pct": {
+          "count": 107,
+          "mean": 9.822429906542055,
+          "median": 10.0,
+          "p95": 12.699999999999989,
+          "p99": 13.939999999999998,
+          "min": 3.0,
+          "max": 14.0
+        },
+        "gpu_memory_util_pct": {
+          "count": 107,
+          "mean": 2.0,
+          "median": 2.0,
+          "p95": 3.0,
+          "p99": 3.0,
+          "min": 1.0,
+          "max": 4.0
+        },
+        "gpu_memory_used_mb": {
+          "count": 107,
+          "mean": 1330.96261682243,
+          "median": 1355.0,
+          "p95": 1358.5,
+          "p99": 1360.0,
+          "min": 783.0,
+          "max": 1360.0
+        },
+        "gpu_memory_total_mb": {
+          "count": 107,
+          "mean": 8188.0,
+          "median": 8188.0,
+          "p95": 8188.0,
+          "p99": 8188.0,
+          "min": 8188.0,
+          "max": 8188.0
+        },
+        "gpu_power_w": null
+      },
+      "interrupted": false
+    }
+  ],
+  "median_of_run_means": {
+    "LiDAR Pre-Callback Age": {
+      "count": 3,
+      "mean": 6.263722765252939,
+      "median": 6.753103112840466,
+      "p95": 6.922423261624845,
+      "p99": 6.93747394151679,
+      "min": 5.0968285714285715,
+      "max": 6.941236611489776
+    },
+    "Camera Pre-Callback Age": {
+      "count": 3,
+      "mean": -5.404367512728363,
+      "median": -5.293521825396826,
+      "p95": -5.078132718785959,
+      "p99": -5.058987020420548,
+      "min": -5.865380116959065,
+      "max": -5.054200595829196
+    },
+    "Numpy Byte Slice": {
+      "count": 3,
+      "mean": 0.01922650742352264,
+      "median": 0.019406037000973708,
+      "p95": 0.0194153118713036,
+      "p99": 0.01941613630422181,
+      "min": 0.018857142857142857,
+      "max": 0.019416342412451364
+    },
+    "NumPy ROI Filter": {
+      "count": 3,
+      "mean": 1.6245181873132422,
+      "median": 1.61713729308666,
+      "p95": 1.6380464141335687,
+      "p99": 1.6399050026710718,
+      "min": 1.616047619047619,
+      "max": 1.6403696498054474
+    },
+    "GPU VRAM Upload Cost": {
+      "count": 3,
+      "mean": 0.3302726717639243,
+      "median": 0.3301459143968871,
+      "p95": 0.33548316286826013,
+      "p99": 0.3359575849546044,
+      "min": 0.32459591041869523,
+      "max": 0.3360761904761905
+    },
+    "GPU CUDA RANSAC Cost": {
+      "count": 3,
+      "mean": 2.6184619076545883,
+      "median": 2.6225291828793775,
+      "p95": 2.6541529182879375,
+      "p99": 2.6569639169909207,
+      "min": 2.575189873417721,
+      "max": 2.6576666666666666
+    },
+    "GPU CUDA DBSCAN Cost": {
+      "count": 3,
+      "mean": 20.885839295719904,
+      "median": 20.734238095238094,
+      "p95": 21.514887295405014,
+      "p99": 21.584278335419853,
+      "min": 20.321653696498053,
+      "max": 21.601626095423562
+    },
+    "ROS Message Loop": {
+      "count": 3,
+      "mean": 3.801574140555685,
+      "median": 3.8109542356377797,
+      "p95": 3.9375925052758403,
+      "p99": 3.948849240354779,
+      "min": 3.6421047619047617,
+      "max": 3.9516634241245137
+    },
+    "LiDAR Total Callback Cost": {
+      "count": 3,
+      "mean": 32.28182800414382,
+      "median": 31.895690661478596,
+      "p95": 32.98360022486257,
+      "p99": 33.08030329716337,
+      "min": 31.845314285714288,
+      "max": 33.104479065238564
+    },
+    "Camera Total Callback Cost": {
+      "count": 3,
+      "mean": 11.405679488509884,
+      "median": 11.503561507936508,
+      "p95": 11.568441552978358,
+      "p99": 11.57420866809319,
+      "min": 11.137826510721247,
+      "max": 11.575650446871897
+    },
+    "Pure ONNX Inference": {
+      "count": 3,
+      "mean": 4.916535169816576,
+      "median": 4.926037735849057,
+      "p95": 4.928630559299192,
+      "p99": 4.928861032494759,
+      "min": 4.894649122807017,
+      "max": 4.928918650793651
+    },
+    "GPU Processing Time": null,
+    "Fusion Compute Interval": {
+      "count": 3,
+      "mean": 2.778890715989647,
+      "median": 2.5411293859649127,
+      "p95": 3.226930416472597,
+      "p99": 3.2878905080732803,
+      "min": 2.4924122310305776,
+      "max": 3.3031305309734513
+    },
+    "Fusion Total Callback": {
+      "count": 3,
+      "mean": 3.6447416189266586,
+      "median": 3.380844298245614,
+      "p95": 4.11486872185996,
+      "p99": 4.180115337292346,
+      "min": 3.3569535673839184,
+      "max": 4.196426991150442
+    },
+    "Fusion Timestamp Difference": {
+      "count": 3,
+      "mean": 1.1478359352165362,
+      "median": 1.1472140430351077,
+      "p95": 1.1497707464087739,
+      "p99": 1.1499980089308777,
+      "min": 1.1462389380530973,
+      "max": 1.1500548245614035
+    },
+    "BEV Pure Render Cost": null,
+    "BEV Total Callback Cost": {
+      "count": 3,
+      "mean": 2.7361635220125784,
+      "median": 2.763584905660377,
+      "p95": 2.8474716981132073,
+      "p99": 2.854928301886792,
+      "min": 2.5881132075471696,
+      "max": 2.8567924528301885
+    }
+  },
+  "median_of_run_p95": {
+    "LiDAR Pre-Callback Age": {
+      "count": 3,
+      "mean": 31.268999999999988,
+      "median": 31.4395,
+      "p95": 31.581249999999972,
+      "p99": 31.59384999999997,
+      "min": 30.770499999999995,
+      "max": 31.59699999999997
+    },
+    "Camera Pre-Callback Age": {
+      "count": 3,
+      "mean": 16.641166666666667,
+      "median": 16.494,
+      "p95": 17.2734,
+      "p99": 17.342679999999998,
+      "min": 16.069499999999998,
+      "max": 17.36
+    },
+    "Numpy Byte Slice": {
+      "count": 3,
+      "mean": 0.02,
+      "median": 0.02,
+      "p95": 0.02,
+      "p99": 0.02,
+      "min": 0.02,
+      "max": 0.02
+    },
+    "NumPy ROI Filter": {
+      "count": 3,
+      "mean": 2.0674999999999994,
+      "median": 2.1,
+      "p95": 2.1152999999999995,
+      "p99": 2.1166599999999995,
+      "min": 1.9854999999999996,
+      "max": 2.1169999999999995
+    },
+    "GPU VRAM Upload Cost": {
+      "count": 3,
+      "mean": 0.4366666666666667,
+      "median": 0.45,
+      "p95": 0.45,
+      "p99": 0.45,
+      "min": 0.41,
+      "max": 0.45
+    },
+    "GPU CUDA RANSAC Cost": {
+      "count": 3,
+      "mean": 5.843833333333332,
+      "median": 5.842999999999999,
+      "p95": 6.009049999999998,
+      "p99": 6.0238099999999974,
+      "min": 5.660999999999998,
+      "max": 6.027499999999997
+    },
+    "GPU CUDA DBSCAN Cost": {
+      "count": 3,
+      "mean": 31.298999999999992,
+      "median": 31.1265,
+      "p95": 31.89824999999998,
+      "p99": 31.966849999999976,
+      "min": 30.7865,
+      "max": 31.983999999999977
+    },
+    "ROS Message Loop": {
+      "count": 3,
+      "mean": 6.954999999999998,
+      "median": 6.821999999999996,
+      "p95": 7.2818999999999985,
+      "p99": 7.322779999999999,
+      "min": 6.71,
+      "max": 7.332999999999999
+    },
+    "LiDAR Total Callback Cost": {
+      "count": 3,
+      "mean": 46.925166666666655,
+      "median": 46.047999999999995,
+      "p95": 48.43299999999999,
+      "p99": 48.644999999999996,
+      "min": 46.02949999999999,
+      "max": 48.69799999999999
+    },
+    "Camera Total Callback Cost": {
+      "count": 3,
+      "mean": 19.8565,
+      "median": 19.941,
+      "p95": 20.4405,
+      "p99": 20.4849,
+      "min": 19.1325,
+      "max": 20.496
+    },
+    "Pure ONNX Inference": {
+      "count": 3,
+      "mean": 7.8103333333333325,
+      "median": 7.81,
+      "p95": 7.909899999999998,
+      "p99": 7.918779999999997,
+      "min": 7.7,
+      "max": 7.920999999999998
+    },
+    "GPU Processing Time": null,
+    "Fusion Compute Interval": {
+      "count": 3,
+      "mean": 5.043499999999999,
+      "median": 5.34,
+      "p95": 5.343149999999998,
+      "p99": 5.343429999999998,
+      "min": 4.446999999999999,
+      "max": 5.343499999999998
+    },
+    "Fusion Total Callback": {
+      "count": 3,
+      "mean": 6.510999999999998,
+      "median": 6.47,
+      "p95": 6.761599999999996,
+      "p99": 6.787519999999996,
+      "min": 6.268999999999999,
+      "max": 6.793999999999996
+    },
+    "Fusion Timestamp Difference": {
+      "count": 3,
+      "mean": 1.57,
+      "median": 1.57,
+      "p95": 1.57,
+      "p99": 1.57,
+      "min": 1.57,
+      "max": 1.57
+    },
+    "BEV Pure Render Cost": null,
+    "BEV Total Callback Cost": {
+      "count": 3,
+      "mean": 5.424666666666666,
+      "median": 5.3199999999999985,
+      "p95": 5.6152,
+      "p99": 5.641439999999999,
+      "min": 5.306,
+      "max": 5.648
+    }
+  },
+  "median_of_run_p99": {
+    "LiDAR Pre-Callback Age": {
+      "count": 3,
+      "mean": 39.702866666666665,
+      "median": 39.6184,
+      "p95": 40.84348000000001,
+      "p99": 40.95237600000001,
+      "min": 38.5106,
+      "max": 40.979600000000005
+    },
+    "Camera Pre-Callback Age": {
+      "count": 3,
+      "mean": 20.475899999999996,
+      "median": 20.5372,
+      "p95": 20.72197,
+      "p99": 20.738394,
+      "min": 20.14799999999999,
+      "max": 20.7425
+    },
+    "Numpy Byte Slice": {
+      "count": 3,
+      "mean": 0.03,
+      "median": 0.03,
+      "p95": 0.03,
+      "p99": 0.03,
+      "min": 0.03,
+      "max": 0.03
+    },
+    "NumPy ROI Filter": {
+      "count": 3,
+      "mean": 4.3702666666666685,
+      "median": 4.5651,
+      "p95": 4.641780000000002,
+      "p99": 4.648596000000001,
+      "min": 3.895400000000002,
+      "max": 4.650300000000001
+    },
+    "GPU VRAM Upload Cost": {
+      "count": 3,
+      "mean": 1.038066666666667,
+      "median": 0.9474,
+      "p95": 1.2428699999999995,
+      "p99": 1.2691339999999993,
+      "min": 0.8911000000000013,
+      "max": 1.2756999999999994
+    },
+    "GPU CUDA RANSAC Cost": {
+      "count": 3,
+      "mean": 8.565966666666668,
+      "median": 8.603300000000004,
+      "p95": 8.64929,
+      "p99": 8.653378,
+      "min": 8.440199999999999,
+      "max": 8.6544
+    },
+    "GPU CUDA DBSCAN Cost": {
+      "count": 3,
+      "mean": 75.76560000000002,
+      "median": 84.1496,
+      "p95": 89.10382999999995,
+      "p99": 89.54420599999993,
+      "min": 53.492900000000105,
+      "max": 89.65429999999994
+    },
+    "ROS Message Loop": {
+      "count": 3,
+      "mean": 9.7951,
+      "median": 10.224400000000001,
+      "p95": 10.42258,
+      "p99": 10.440196,
+      "min": 8.716299999999999,
+      "max": 10.4446
+    },
+    "LiDAR Total Callback Cost": {
+      "count": 3,
+      "mean": 88.39206666666666,
+      "median": 100.0576999999999,
+      "p95": 100.16975000000005,
+      "p99": 100.17971000000006,
+      "min": 64.93630000000003,
+      "max": 100.18220000000007
+    },
+    "Camera Total Callback Cost": {
+      "count": 3,
+      "mean": 25.504133333333314,
+      "median": 24.57229999999999,
+      "p95": 27.389569999999956,
+      "p99": 27.639993999999955,
+      "min": 24.2375,
+      "max": 27.702599999999954
+    },
+    "Pure ONNX Inference": {
+      "count": 3,
+      "mean": 10.856166666666665,
+      "median": 10.2625,
+      "p95": 11.933169999999999,
+      "p99": 12.081673999999998,
+      "min": 10.187199999999997,
+      "max": 12.118799999999998
+    },
+    "GPU Processing Time": null,
+    "Fusion Compute Interval": {
+      "count": 3,
+      "mean": 23.6710333333333,
+      "median": 14.164599999999801,
+      "p95": 40.322560000000095,
+      "p99": 42.64771200000012,
+      "min": 13.619499999999965,
+      "max": 43.22900000000013
+    },
+    "Fusion Total Callback": {
+      "count": 3,
+      "mean": 24.189799999999963,
+      "median": 14.56239999999979,
+      "p95": 40.95031000000009,
+      "p99": 43.295902000000126,
+      "min": 14.124699999999969,
+      "max": 43.88230000000013
+    },
+    "Fusion Timestamp Difference": {
+      "count": 3,
+      "mean": 1.5966666666666667,
+      "median": 1.6,
+      "p95": 1.6,
+      "p99": 1.6,
+      "min": 1.59,
+      "max": 1.6
+    },
+    "BEV Pure Render Cost": null,
+    "BEV Total Callback Cost": {
+      "count": 3,
+      "mean": 8.709466666666652,
+      "median": 6.8119999999999985,
+      "p95": 12.753799999999961,
+      "p99": 13.281959999999959,
+      "min": 5.902399999999999,
+      "max": 13.413999999999957
+    }
+  }
+}
