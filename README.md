@@ -52,9 +52,9 @@ The benchmark runner automates repeated pipeline runs and collects timing and re
 ### Per-Component Runtime Profile
 Empirical metrics recorded across 3 consecutive automated evaluation runs at standard 1.0x native playback frequency (10 Hz).
 
-*Note: These are component-level callback/inference timings, not end-to-end sensor-to-output latency. Each value is the median across the 3 completed runs: Mean is the median of the per-run arithmetic means, and P95 is the median of the per-run 95th percentiles (not pooled across all frames).*
+*Note: These are component-level callback/inference timings, not end-to-end sensor-to-output latency. Each value is the median across the 3 completed runs (not pooled across all frames).*
 
-| Pipeline Component | Underlying Operations / Framework | Mean (ms) | P95 (ms) | Target Bound |
+| Pipeline Component | Underlying Operations / Framework | Median of Per-Run Means (ms) | Median of Per-Run P95s (ms) | Target Bound |
 | :--- | :--- | ---: | ---: | :--- |
 | **LiDAR Processing** | NumPy ROI Filter + **Open3D GPU CUDA RANSAC & DBSCAN** (Total Callback) | **31.90** | **46.05** | < 100.0 ms (10Hz) |
 | **Camera Inference** | **ONNX Runtime (CUDA Execution Provider)** (Pure Inference) | **4.93** | **7.81** | < 33.3 ms (30Hz) |
