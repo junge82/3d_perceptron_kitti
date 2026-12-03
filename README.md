@@ -52,7 +52,7 @@ The benchmark runner automates repeated pipeline runs and collects timing and re
 ### Per-Component Runtime Profile
 Empirical metrics recorded across 3 consecutive automated evaluation runs at standard 1.0x native playback frequency (10 Hz).
 
-*Note: These are component-level callback/inference timings, not end-to-end sensor-to-output latency. Each value is the median across the 3 completed runs. Mean is the per-run arithmetic mean; P95 is the median of the per-run P95 values, not a percentile pooled across all frames.*
+*Note: These are component-level callback/inference timings, not end-to-end sensor-to-output latency. Each value is the median across the 3 completed runs: Mean is the median of the per-run arithmetic means, and P95 is the median of the per-run 95th percentiles (not pooled across all frames).*
 
 | Pipeline Component | Underlying Operations / Framework | Mean (ms) | P95 (ms) | Target Bound |
 | :--- | :--- | ---: | ---: | :--- |
