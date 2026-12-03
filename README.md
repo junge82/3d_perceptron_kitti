@@ -209,3 +209,22 @@ The launch file accepts parameters such as `play_rate`, `playback_delay`, and cl
 - [Perception Package Implementation Details](ros2_ws/src/kitti_r1_perception/README.md)
 - [High-Throughput KITTI-to-MCAP Converter](mcap_converter/README.md)
 - [Sensor Frame Calibration & Mathematics Work](CompVisionKnowHow.md)
+
+---
+
+## Acknowledgments
+
+The initial pipeline structure was inspired by Carlos Argueta's
+[rse-3d-perception-pipeline](https://github.com/carlos-argueta/rse-3d-perception-pipeline)
+(MIT License), developed for the S1S2 Robotics Academy.
+
+This repository is a complete, real-time re-engineering for the KITTI dataset featuring:
+
+- GPU-accelerated Open3D point cloud segmentation and DBSCAN clustering
+- High-speed YOLOv8 ONNX CUDA inference (< 5 ms)
+- Vectorized PyTorch GPU frustum fusion (< 3 ms)
+- Real-time Bird's-Eye-View (BEV) visualization and benchmarked telemetry
+
+## License
+
+Licensed under the **MIT License**.
