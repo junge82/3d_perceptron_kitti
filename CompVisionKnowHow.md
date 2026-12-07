@@ -151,23 +151,21 @@ Quaternions are more efficient and numerically stable than repeatedly converting
 
 Proper spatial calibration is essential for both visualization and fusion. In practice:
 
-- `tf_velodyne` aligns the LiDAR with the fixed world frame
-- `tf_camera` aligns the camera with the same frame
-- the fusion node uses a direct LiDAR-to-camera rigid transform for projection geometry
-- the current setup uses placeholder transforms and therefore should be treated as a calibration baseline, not a final sensor pose
+- `tf_velodyne` aligns the LiDAR with the fixed `map` frame using `MAP_TO_VELODYNE_TRANSLATION` and `MAP_TO_VELODYNE_QUATERNION` from `calibration.py`
+- `tf_camera` aligns the camera frame with `map` so RViz2 can render multi-sensor streams in a single scene
+- the fusion node bypasses runtime TF lookups entirely, keeping `K_KITTI` and `T_LIDAR_TO_CAM` directly in GPU VRAM for deterministic, zero-overhead projection
 
 ---
 
 ## Compact note
 
-- RViz requires TF to render multiple sensor streams in one coherent scene.
-- The current launch-file sensor poses are placeholder values and do not represent the real KITTI sensor geometry.
-- The frustum fusion node uses a direct rigid transformation for projection math, separate from the ROS TF tree.
+- RViz2 requires the ROS TF tree (`map -> velodyne`, `map -> camera`) to render multiple sensor streams in one coherent scene.
+- The frustum fusion node keeps rigid calibration matrices (`K_KITTI`, `T_LIDAR_TO_CAM`) directly in GPU VRAM rather than querying TF at runtime.
 
 ### Future work
 
-- TODO: replace the placeholder static transforms with the real KITTI calibration-derived poses for `velodyne` and `camera`.
-  - Action plan: read the KITTI calibration files, convert the extrinsics into ROS TF poses, and publish the correct `map -> velodyne` and `map -> camera` transforms in the launch file.
+- TODO: introduce a dynamic `odom -> base_link` transform using KITTI OXTS (GPS/IMU) telemetry for v2 ego-motion compensation and world-frame Kalman tracking.
+  - Action plan: convert OXTS telemetry into an `odom` TF frame so `TrackingNode` can transform fused 3D detections into a fixed world coordinate system while keeping high-frequency sensor projection on static GPU matrices.
 
-- TODO: eliminate the hardcoded rigid transform in the frustum fusion node by loading the LiDAR-to-camera calibration from TF or `camera_info`-based calibration data instead of using a fixed matrix in code.
-  - Action plan: remove the hardcoded `T_lidar_to_cam_np` matrix from the node, query the correct transform from TF at runtime, convert it to a NumPy/PyTorch matrix, and reuse it for the projection step so the fusion remains consistent with the calibrated sensor geometry.
+- TODO: upgrade the v1 simplified projection (`K_KITTI @ (R @ p_lidar + t)`) to the full rectified KITTI projection chain (`P_rect_02 @ R_rect_00_homo @ T_LIDAR_TO_CAM`) in v2.
+  - Action plan: incorporate `R_rect_00` and the 4th column of `P_rect_02` into the precomputed `3x4` GPU projection matrix to eliminate minor edge-pixel offsets with zero additional runtime cost.

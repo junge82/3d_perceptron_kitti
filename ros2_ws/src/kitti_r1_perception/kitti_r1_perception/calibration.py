@@ -1,4 +1,17 @@
-"""KITTI calibration values shared by fusion and launch files."""
+"""KITTI calibration values shared by fusion and launch files.
+
+Source files:
+- calib_velo_to_cam.txt -> R, T -> T_LIDAR_TO_CAM (Velodyne -> cam_00)
+- calib_cam_to_cam.txt  -> R_rect_00, P_rect_02 -> K_KITTI (upper-left 3x3 of P_rect_02)
+
+Projection Pipeline Comparison:
+- Simplified (v1 fusion): p_img = K_KITTI @ (R @ p_lidar + t)
+- Full KITTI chain:       p_img = P_rect_02 @ R_rect_00_homo @ T_LIDAR_TO_CAM @ [p_lidar; 1]
+
+Shared core: Both use the exact same extrinsic transform (R, T from calib_velo_to_cam.txt)
+and rectified camera intrinsics (K_KITTI from P_rect_02).
+v1 omits R_rect_00 (rectification rotation) and the 4th column of P_rect_02 (cam_00 -> cam_02 baseline offset).
+"""
 
 import numpy as np
 
